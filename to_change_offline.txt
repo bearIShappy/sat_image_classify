@@ -1,0 +1,44 @@
+1. no of classes in src\backend\data\dataset.py
+2. ground truth 
+3. to change dim for data :
+in model.py,
+# model.py — NaFlexODViT.__init__
+
+# ① Number of object classes (your YOLO label count)
+NaFlexODViT(num_classes=15, ...)  # change 15 to your N
+
+# ② Token embedding dimension — larger = more capacity, more VRAM
+NaFlexODViT(..., dim=256, ...)    # 128 for fast test, 256 standard, 512 heavy
+
+# ③ Attention heads — must satisfy: dim // num_heads % 4 == 0
+NaFlexODViT(..., num_heads=8, ...)
+
+# ④ Window size — controls local receptive field
+#    8 = 8×8 window = 64-token attention per window
+#    for very small objects, try 4 (smaller window = finer locality)
+NaFlexODViT(..., window_size=8, ...)
+
+# ⑤ CNN backbone channel widths — how much the backbone extracts per stage
+self.stage1 = ConvStage(3, 64, stride=2)    # 64 → wider = richer features
+self.stage2 = ConvStage(64, 128, stride=2)  # must match ch_list below
+self.stage3 = ConvStage(128, 256, stride=2)
+self.stage4 = ConvStage(256, 512, stride=2)
+
+# ⑥ ch_list in tokenizer MUST match stage2/3/4 out_ch exactly
+self.tokenizer = MultiScaleNaFlexTokenizer(ch_list=[128, 256, 512], dim=dim)
+
+# losses.py — DetectionLoss
+
+# ⑦ Size ranges (pixels): which pyramid level handles which object size
+#    tune to your actual object sizes — measure your dataset first
+size_ranges=((0, 64), (64, 128), (128, 1e8))
+# for tiny satellite objects (vehicles, pylons):
+size_ranges=((0, 32), (32, 64), (64, 1e8))
+
+# ⑧ Center sampling radius — how many stride-multiples around box center
+#    count as positive tokens. Too large = noisy regression. Too small = zero positives.
+center_radius=1.5  # try 0.5-1.0 for very small objects
+
+-> The one constraint you cannot relax: dim // num_heads must be divisible by 4 (axial RoPE needs pairs of dimensions for row and column each). So valid combos are dim=128, heads=4 (head_dim=32 ✓), dim=256, heads=8 (head_dim=32 ✓), dim=256, heads=4 (head_dim=64 ✓), but dim=128, heads=6 would fail (head_dim≈21, not divisible by 4).
+
+4. whether you are using Optical (RGB/Multispectral) or SAR (Synthetic Aperture Radar) imagery - noth need different architechtures, change them in the data extraction process only.

@@ -1,0 +1,41 @@
+{
+  "image_summary": {
+    "total_images": 8,
+    "readable": 8,
+    "corrupt_or_unreadable": [],
+    "distinct_resolutions": [
+      {
+        "width": 1500,
+        "height": 1500,
+        "count": 4
+      },
+      {
+        "width": 1000,
+        "height": 1000,
+        "count": 4
+      }
+    ],
+    "bits_per_channel_summary": {
+      "8": 8
+    },
+    "bands_summary": {
+      "3": 8
+    },
+    "format_summary": {
+      "JPEG": 8
+    },
+    "file_size_kb_summary": {
+      "2562.8": 1,
+      "826.2": 1,
+      "1643.5": 1,
+      "714.1": 1,
+      "2875.3": 1,
+      "1124.9": 1,
+      "3023.7": 1,
+      "951.1": 1
+    }
+  },
+  "object_summary": null,
+  "class_counts": {},
+  "class_imbalance_ratio": null
+}
